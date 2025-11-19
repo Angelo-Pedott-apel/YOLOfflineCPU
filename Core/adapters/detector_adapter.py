@@ -11,7 +11,7 @@ Contrato técnico:
 """
 
 import logging
-from typing import List, Any
+from typing import List, Any, Dict
 
 import numpy as np
 
@@ -93,3 +93,7 @@ class DetectorAdapter(DetectorInterface):
 
     def detections_to_bbox(self,detections:List[dict[str,Any]]) -> List[dict[str,Any]]:
         return self.data_formatter.detections_to_bbox(detections)
+
+    def get_model_classes(self) -> Dict[str, str]:
+        return getattr(self.detector.model.model,"names",{''})
+

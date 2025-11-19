@@ -118,9 +118,11 @@ class ProcessingTask:
                     )
 
         # Save whole task json/csv
+        classes = self.detector_adapter.get_model_classes()
         self.persistence_adapter.aggregate_batch_from_jsons(json_path_list,
                                                             export_csv=self.options.get("save_csv", False),
-                                                            output_dir=self.aggregate_dir, )
+                                                            output_dir=self.aggregate_dir,
+                                                            model_classes=classes,)
 
         self.status_queue.put_nowait({
             "event": "TASK_DONE",
