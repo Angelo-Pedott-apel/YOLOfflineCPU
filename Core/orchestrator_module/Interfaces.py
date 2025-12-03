@@ -120,6 +120,10 @@ class DetectorInterface(ABC):
         """Converte as deteções para formato de bounding-box."""
 
 
+    @abstractmethod
+    def get_model_classes(self) -> Dict[str, str]:
+        """Retorna um dicionário com o número e nome das classes que o modelo pode responder"""
+
 class PersistenceInterface(ABC):
     """
     Contrato para adaptadores responsáveis por persistência de dados:
@@ -157,7 +161,8 @@ class PersistenceInterface(ABC):
         json_dir: Optional[str | Path] = None,
         batch_name: Optional[str] = None,
         output_dir: Optional[str | Path] = None,
-        export_csv: bool = False
+        export_csv: bool = False,
+        model_classes: Dict[str,str] = None,
     ) -> Tuple[Path, Dict[str, Any]]:
         """
         Agrega múltiplos JSONs individuais (salvos pelo método anterior) em um JSON de batch.

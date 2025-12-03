@@ -40,13 +40,10 @@ class YoloDataFormatter:
 
         for det in detections:
             try:
-                formatted["detections"].append(
-                    {
-                        'class_name': det['class'],
-                        'conf': det['conf'],
-                        'bbox_xyxy': det['bbox_xyxy']
-                    }
-                )
+                formatted_detection = Detection(class_name=det["class"],
+                                                conf=float(det["conf"]),
+                                                bbox_xyxy=det["bbox_xyxy"])
+                formatted["detections"].append(formatted_detection)
             except Exception as e:
                 self.logger.exception(f"Erro ao formatar detecção individual: {e}")
 

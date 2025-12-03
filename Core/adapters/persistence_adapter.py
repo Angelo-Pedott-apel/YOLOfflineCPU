@@ -177,7 +177,8 @@ class PersistenceAdapter(PersistenceInterface):
                                    json_dir: Optional[str | Path] = None,
                                    batch_name: Optional[str] = None,
                                    output_dir: Optional[str | Path] = None,
-                                   export_csv: bool = False) -> Tuple[Path, Dict[str, Any]]:
+                                   export_csv: bool = False,
+                                   model_classes: Dict[str,str] = ()) -> Tuple[Path, Dict[str, Any]]:
         """
         Agrega vários JSONs por-imagem e cria um JSON de resumo do batch.
 
@@ -187,6 +188,7 @@ class PersistenceAdapter(PersistenceInterface):
           batch_name: nome base para arquivo de saída (ex: "batch_001"); se None, usa "batch_<timestamp>"
           output_dir: destino do JSON de batch; se None usa self.output_dir
           export_csv: se True gera também um CSV resumo
+          model_classes: list das classes presente no modelo da filq
 
         Returns:
           (batch_json_path, batch_dict)
@@ -223,6 +225,10 @@ class PersistenceAdapter(PersistenceInterface):
         detections_total: Dict[str, int] = defaultdict(int)
         class_map: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
 
+        for model_class in model_classes.values():
+            detections_total[model_class] = 0
+            class_map[model_class] = []
+
         for item in valid_items:
             img_path = str(Path(item["image_path"]).resolve())
             # try to use detections_per_class if present; otherwise compute
@@ -234,11 +240,9 @@ class PersistenceAdapter(PersistenceInterface):
                     cls = d.get("class") or d.get("label") or "unknown"
                     tmp[cls] += 1
                 per_class = dict(tmp)
-
-            # update totals and class_map
-            for cls, cnt in per_class.items():
-                detections_total[cls] += int(cnt)
-                class_map[cls].append({"image_path": img_path, "detections": int(cnt)})
+            for cls in model_classes.values():
+                detections_total[cls] += per_class.get(cls) or 0
+                class_map[cls].append({"image_path": img_path, "detections": per_class.get(cls) or 0})
 
         # build output payload
         ts = _utc_now_iso()
